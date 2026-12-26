@@ -464,30 +464,51 @@ const NightWalk=(()=>{
      if(i%2||on)pot(2.06,-.55,.72);
      if(old||on)for(let j=0;j<6;j++)spray(-2.48+.066*sin(j),2.76-j*.227,-.295,.872,foliage,6)
    }
+   const streetParts=[];
+   let catEyes;
+   function streetPart(name,x,y,z,draw,axis=rot){
+     const start=A.length;draw();
+     streetParts.push({name,start,end:A.length,origin:coord(x,y,z),axis})
+   }
    function person(x,z,a,style,k=1){
      const standing=style===8,skin=tones[style];
      at(x,0,z,a,()=>{
        block(0,0,.42,.36,false);shade(0,0,.38,.22);
        for(let s of [-1,1]){
          const dz=.114*s,fx=standing?.045*s:.297+.033*s;
-         const leg=standing?[[0,.9,dz,.104],[.017,.5,dz,.086],[fx,.12,dz,.06]]:
+         const leg=standing?[[0,.882,.088*s,.078],[.008,.754,.098*s,.092],[.017,.5,dz,.086],[fx,.12,dz,.06]]:
            [[-.06,.546,dz,.1],[.123,.55,dz,.103],[.292,.51,dz,.093],[.302,.41,dz,.079],[fx,.12,dz,.061]];
          tube(leg,night,12);round(fx+.043,.068,dz,.135,.066,.081,ink)
        }
        if(standing){
-         form([[.794,.15,.201],[.84,.159,.212],[1.054,.127,.175,.025],[1.286,.154,.222,.063],[1.376,.116,.202,.083],[1.417,.086,.106,.085]],ivory,18);
+         form([[.794,.157,.218],[.84,.159,.214],[1.054,.127,.175,.025],[1.286,.154,.222,.063],[1.376,.116,.202,.083],[1.417,.086,.106,.085]],ivory,18);
          tube([[.115,1.408,0,.087],[.176,1.526,0,.08]],skin,12);
          tube([[.194,1.377,-.017,.036],[.218,1.316,-.019,.022],[.186,1.03,-.018,.046],[.177,.981,-.017,.004]],navy,8,.38);
          for(const s of [-1,1]){
-           const d=.214*s;
-           tube([[.059,1.365,d,.043],[.059,1.291,d,.083],[.012,1.064,d,.071],[.017,1.015,d,.063]],ivory,12);
-           tube([[.017,1.02,d,.059],[.066,.824,d,.043]],skin,10);
-           round(.07,.776,d,.051,.077,.045,skin)
+           const bag=s<0,d=bag?-.294:.226,elbow=bag?.014:.121;
+           tube([[.059,1.365,.196*s,.043],[.059,1.291,.221*s,.083],[elbow,1.066,d,.071],[elbow,1.017,d,.062]],ivory,12);
+           round(elbow,1.018,d,.061,.058,.061,skin);
+           streetPart(bag?'case':'wave',elbow,1.02,d,()=>{
+             if(bag){
+               tube([[elbow,1.02,d,.057],[.018,.808,-.34,.039]],skin,12);
+               round(.018,.764,-.34,.061,.054,.048,skin,14);
+               round(.062,.76,-.369,.023,.032,.022,skin);
+               at(.018,.751,-.34,0,()=>{
+                 tube([[-.083,-.105,0,.013],[-.077,-.026,0,.014],[-.055,0,0,.014],[.055,0,0,.014],[.077,-.026,0,.014],[.083,-.105,0,.013]],0x573f39,10);
+                 slat(0,-.24,0,.416,.285,.12,0x553832,.028);
+                 slat(0,-.229,0,.422,.25,.126,0x764435,.02);
+                 slat(0,-.164,-.065,.413,.126,.018,wood,.022);
+                 for(let i of [-1,1])slat(.083*i,-.103,0,.039,.011,.034,warm,.005);
+                 slat(0,-.222,-.079,.057,.063,.012,0x573f39,.01);
+                 slat(0,-.226,-.088,.039,.028,.009,warm,.005)
+               })
+             }else{
+               tube([[elbow,1.02,d,.058],[.254,.844,d,.04]],skin,12);
+               round(.284,.81,d,.045,.073,.035,skin,12,.68);
+               round(.317,.828,d-.022,.019,.04,.018,skin,10,.88)
+             }
+           },rot-PI/2)
          }
-         form([[.316,.167,.061,.07,-.265],[.335,.218,.08,.07,-.265],[.602,.218,.08,.07,-.265],[.626,.179,.068,.07,-.265]],0x573f39);
-         round(.07,.552,-.339,.206,.073,.022,wood);
-         box(.07,.496,-.361,.044,.043,.015,warm);
-         tube(arc11(12,u=>[.07+.086*cos(u*PI),.62+.116*sin(u*PI),-.25,.014]),wood)
        }else{
          const coat=0x2c5874;
          form([[.46,.082,.169,-.026],[.49,.151,.205],[.621,.16,.195],[.79,.144,.193,.024],[.954,.154,.217,.075],[1.04,.094,.144,.11]],coat,18);
@@ -514,37 +535,43 @@ const NightWalk=(()=>{
    }
    const teal=0x659992;
    function kitten(x,z){
-     at(x,0,z,-.14,()=>{
-       const fur=0xdb863f,stripe=0x9e4926;
-       shade(.044,0,.388,.152);round(.045,.253,0,.265,.131,.131,fur,20);
+     at(x,0,z,1.12,()=>{
+       const fur=0xd78442,cream=0xffe3b5,stripe=0xa9522b;
+       shade(0,.032,.174,.25);
+       // Seated haunches, tucked back feet and a taper from chest to neck.
+       form([[.038,.086,.104,0,.088],[.086,.132,.163,0,.078],[.19,.128,.159,0,.059],[.294,.103,.125,0,.019],[.362,.096,.101,0,-.025],[.442,.073,.076,0,-.061]],fur,24);
+       round(0,.312,-.095,.079,.115,.056,cream,18);
        for(let s of [-1,1]){
-         for(let j of [-.115,.212]){
-           const d=.069*s,foot=j+.027*s;
-           round(j,.224,d,j>0?.103:.066,.131,.063,fur,14);
-           tube([[j,.21,d,.052],[foot,.059,d,.033]],fur,10);
-           round(foot-.017,.041,d,.057,.036,.041,ivory,12)
-         }
+         round(.091*s,.131,.086,.078,.116,.133,fur,18);
+         round(.128*s,.046,-.004,.04,.034,.092,fur,14);
+         tube([[.069*s,.305,-.063,.047],[.074*s,.21,-.094,.037],[.062*s,.066,-.128,.029]],fur,12);
+         round(.062*s,.045,-.147,.04,.035,.059,cream,14);
+         for(let k=0;k<2;k++)tube(arc11(9,u=>[s*(.164-.035*u*u),.14+.04*k+.012*sin(PI*u),.1-.1*u,.009*sin(PI*u)]),stripe)
        }
-       for(let j=0;j<3;j++){
-         const x=.012+.069*j,r=Math.sqrt(1-((x-.045)/.265)**2);
-         tube(arc11(14,u=>[x+.018*cos(5*u),.253+.127*r*sin(PI*u),.127*r*cos(PI*u),.019*sin(PI*u)]),stripe)
-       }
-       const tail=u=>[.244+.212*sin(2.28*u),.26+.416*u,.021*sin(PI*u),.042-.012*u];
-       for(let j=0;j<7;j++)tube(arc11(5,u=>tail((j+u)/7)),j%2?stripe:fur,10);
-       round(...tail(1).slice(0,3),.031,.031,.031,ivory);
-       at(-.188,.378,0,1.12,()=>{
-         round(0,0,0,.159,.139,.141,fur,20);
+       streetPart('tail',0,.073,.177,()=>{
+         const tail=u=>[.04+.298*sin(1.71*u),.067+.032*cos(5*u)+.052*u,.17+.217*sin(3.54*u),.036-.012*u];
+         for(let i=0;i<9;i++)tube(arc11(5,u=>tail((i+u)/9)),i===8?cream:i%2?stripe:fur,10);
+         round(...tail(1).slice(0,3),.024,.024,.024,cream)
+       });
+       streetPart('head',0,.409,-.075,()=>at(0,.486,-.091,0,()=>{
+         round(0,0,0,.129,.111,.121,fur,24);
          for(let s of [-1,1]){
-           form([[.067,.071,.059,.092*s],[.121,.05,.036,.106*s],[.195,.004,.005,.128*s]],fur,12);
-           round(.107*s,.127,-.031,.027,.049,.009,0xc17158,10,-s*.31);
-           round(.062*s,.053,-.119,.022,.027,.014,ink,12);
-           round(.062*s-.005,.064,-.131,.006,.007,.004,lit);
-           round(.033*s,.004,-.14,.048,.037,.024,ivory,12);
-           for(let j of [-1,1])tube([[s*.06,.009,-.161,.003],[s*.185,.012+j*.029,-.144,.001]],wood,5)
+           form([[.041,.056,.047,.074*s],[.083,.047,.033,.082*s],[.151,.007,.006,.106*s],[.155,.001,.001,.106*s]],fur,14);
+           form([[.075,.029,.008,.086*s,-.032],[.138,.002,.002,.104*s,-.014]],0xcd7761,10);
+           round(.033*s,-.042,-.104,.044,.034,.027,cream,14);
+           for(let j of [-1,1])tube([[s*.054,-.04,-.124,.002],[s*.15,-.045+j*.021,-.106,.0006]],cream,5)
          }
-         round(0,.023,-.166,.016,.011,.009,0x693837)
-       })
-     },1.14)
+         for(let j=-1;j<=1;j++)tube(arc11(9,u=>[j*(.038-.012*u),.107*cos(.33+.99*u),-.117*sin(.33+.99*u),.009*sin(PI*u)]),stripe);
+         round(0,-.023,-.133,.014,.009,.007,0x723834);
+         const start=A.length;
+         for(let s of [-1,1]){
+           round(.054*s,.009,-.11,.017,.02,.01,0x493320,14);
+           round(.052*s,.01,-.115,.012,.017,.009,ink,12);
+           round(.048*s,.018,-.123,.004,.004,.002,cream,8)
+         }
+         catEyes=start
+       }))
+     },1.09)
    }
    function stall(on,i){
      const fabric=[0xb55d43,0x528578,0xc37c3b,0x547597][i%4];
@@ -625,6 +652,7 @@ const NightWalk=(()=>{
    // retained vertex ranges, so limbs rotate about elbows and knees.
    function bindPeople(){
      const first=A.length;
+     if(id===3)at(gx,0,gz,.368,()=>{person(-.54,0,.05,8);kitten(.46,-.075)});
      for(const p of citizens)Object.assign(p,{lookTime:0,attention:0,lookYaw:0,lookPitch:0,noticed:false});
      for(const p of heroes){
        p.start=A.length;portrait(p.style,p.style===8?1:p.style);p.end=A.length
@@ -806,9 +834,32 @@ const NightWalk=(()=>{
          p.lookPitch+=(clamp(pitch,-.27,.37)-p.lookPitch)*blend
        }
      }
+     function streetPose(vertices,t,invite){
+       const reply=.5+.5*sin(2*t-.72);
+       for(const {name,start,end,axis,origin:[cx,cy,cz]} of streetParts){
+         const head=name==='head',tail=name==='tail';
+         const pitch=head?.34+.43*reply:name==='wave'?.08+.67*invite:.074*sin(2*t+.6);
+         const yaw=head?.15+.24*reply:tail?.26*sin(2.63*t):0;
+         const c=cos(axis),s=sin(axis),C=cos(axis+yaw),S=sin(axis+yaw);
+         const u=tail?1:cos(pitch),v=tail?0:sin(pitch);
+         const blink=1-.91*windowed(t%3.14,1.19,1.52,.13);
+         for(let i=start;i<end;i+=7){
+           const j=i-first,dx=original[j]-cx,dz=original[j+2]-cz;
+           const x=dx*c-dz*s,z=dz*c+dx*s;
+           let y=original[j+1]-cy;
+           if(head&&i>=catEyes)y=.094+(y-.094)*blink;
+           const front=y*v+z*u;
+           vertices[i]=cx+x*C+front*S;
+           vertices[i+1]=cy+y*u-z*v;
+           vertices[i+2]=cz+front*C-x*S
+         }
+       }
+     }
      function heroHeads(vertices,t){
+       const invite=.5+.5*sin(2*t);
+       if(id===3)streetPose(vertices,t,invite);
        for(const p of heroes){
-         const a=p.yaw,b=p.pitch+(p.style===9?.028*sin(t*2.3):0);
+         const a=p.yaw,b=p.pitch+(p.style===9?.028*sin(t*2.3):.103-.173*invite);
          const c=cos(a),s=sin(a),C=cos(b),S=sin(b);
          for(let i=p.start;i<p.end;i+=7){
            const j=i-first,x=original[j],y=original[j+1]+.137,z=original[j+2];
@@ -1188,7 +1239,6 @@ const NightWalk=(()=>{
        lamp(x,z);for(let j=0;j<16;j++)paving(x-.3+R()*.56,z-R()*2.4,.086+R()*.328,.023,0xd8a460,.026)
      }
      tree(-5.821,4.721,1.243);tree(5.47,11.284,1.11);tree(-1.365,15.441,1.109);
-     at(gx,0,gz,.368,()=>{person(-.54,0,.05,8);kitten(.54,-.075)});
      light(gx,2.39,gz,1.3);
      passer(-2.722,7.424,5,0,-9.253,0,1,.179);talk(-5.779,6.318,.112,0,1)
    }
@@ -1739,7 +1789,7 @@ const NightWalk=(()=>{
          function focus(ms){
            if(stop)return;
            const r=clamp((ms-now)/603,0,1),s=r*r*(3-2*r);
-           cam.a=from+deltaYaw*s;cam.b=pitch+(targetPitch-pitch)*s;draw(elapsed);
+           cam.a=from+deltaYaw*s;cam.b=pitch+(targetPitch-pitch)*s;draw(id===3?elapsed+(ms-now)*.001:elapsed);
            if(r<1)raf=requestAnimationFrame(focus)
          }
          cancelAnimationFrame(raf);
