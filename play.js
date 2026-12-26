@@ -66,7 +66,7 @@ function Adventure(m,canvas,complete){
      line('#e1cf955c',4,0,top,1200,top);
      line('#e1cf955c',4,0,bottom,1200,bottom)
    }
-   return true
+   return K===19?height:true
  }
  
  function traces(){
@@ -478,6 +478,8 @@ function leaves(x,y,z,flip){
  // The lane and its reflection share a coordinate system measured on the drawing.
  const pool={x:1031,y:736,rx:318,ry:115},cells=[];
  let shore,veil,cover,submerged=0;
+ const reflection=K===19?document.createElement('canvas'):null;
+ if(reflection){reflection.width=564;reflection.height=160}
  function reservoir(){
    const outline=[];
    for(let j=0;j<100;j++){
@@ -575,26 +577,41 @@ function leaves(x,y,z,flip){
      sprite('plant',617,610-height/2,height*.96,height,.018*sin(t*2));
  glow(618,518,72,'#ffe58b',.35)
    }else{
-     streets();rain();
-     goal={x:604,y:518,rx:286,ry:96};
-     save(601,519);g.scale(1,.328);const shore=[];for(let i=0;i<=64;i++){
-       let b=i*T/64,r=275+12*sin(b*7)+14*cos(b*5);shore.push(r*cos(b),r*sin(b))
+     const height=plate();
+     if(!height)streets();
+     const horizon=height?350+.06*height:434;
+     const x=646,y=horizon-101,mirror=2*horizon-y;
+     glow(x,y,98,'#ffad59',.83);
+     E(x,y,38,38,'#ffbb5ce0');E(x,y,35,35,'#fff3baff');
+     for(let i=0;i<4;i++)line('#ffcf9677',3,x-52,y+17+5*i,x+49,y+17+5*i);
+     goal={x,y:mirror+13,rx:246,ry:65};
+     const outline=[];
+     for(let i=0;i<96;i++){
+       const a=i*T/96,r=1+.045*sin(7*a)+.034*cos(13*a);
+       outline.push(x+goal.rx*r*cos(a),goal.y+goal.ry*r*sin(a))
      }
-     const bank=nib(shore,true,2);g.strokeStyle='#f6d991';g.lineWidth=6;g.stroke(bank);g.clip(bank);
-     rect(-290,-290,580,580,shade(-281,260,'#9ebac4','#fff5cb'));
-     if(K===19){
-       E(0,-53,99,142,'#ffe9a0');
-       for(let j=0;j<17;j++)line('#ffeeae',7,-96+24*sin(t+j),j*12,99+14*cos(t+j),j*12+4);
-       rect(-310,-310,620,620,'rgba(38,60,77,'+(.87*(1-(count-1+smooth((age-hitTime)/.8))/3))+')')
+     const bank=nib(outline,true,1.2);
+     g.save();g.clip(bank);
+     // Reflect the painted sky about the road's vanishing line, in rippling strips.
+     const reveal=(count-1+smooth((age-hitTime)/.8))/3,d=canvas.width/w;
+     reflection.getContext('2d').drawImage(canvas,(X+(x-282)*scale)*d,(Y+(y-94)*scale)*d,564*scale*d,160*scale*d,0,0,564,160);
+     g.globalAlpha=.18+.76*reveal;
+     save(x,mirror);g.scale(1,-1);
+     for(let j=-64;j<90;j+=4){
+       const u=2*sin(j*.22+t*3)+1.5*sin(j*.71-t*2);
+       g.drawImage(reflection,0,90-j,564,4.4,-282+u,-j-4,564,4.4)
      }
-     for(let i=0;i<8;i++)ring(sin(i*2.8)*164,cos(i*5.3)*155,((t+i*.36)%1.4)*53,'#edfbff66',2);
+     pop();g.globalAlpha=1;
+     rect(x-282,mirror-66,564,160,'rgba(26,48,77,'+(.53-.42*reveal)+')');
+     for(let i=0;i<10;i++){
+       const v=(t*.62+i*.43)%1;
+       ring(x+203*sin(i*2.8),goal.y+41*cos(i*5.3),5+46*v,'#c7e4f77d',1.8,.22)
+     }
      pop();
-     for(let i=0;i<16;i++){
-       let x=600+236*sin(i*2.1), y=519+(i%2?1:-1)*(103-42*Math.abs(sin(i*2.1)))+5*sin(t+i*7);
-       line('#ffeab082',2.4,x-18,y,x+18+10*sin(i),y+1.6*sin(t))
-     }
+     g.lineWidth=2;g.strokeStyle='#a4bcd28c';g.stroke(bank);
+     rain()
    }
-   for(let i=0;i<3;i++)drop(322+i*283,190+(i*74+t*22)%122,i)
+   for(let i=0;i<3;i++)drop(K===19?[293,505,927][i]:322+i*283,190+(i*74+t*22)%122,i)
  }
  function curtains(){
    plate();rect(-2400,-2400,5400,5400,'#6d878b63');rect(-2200,570,5100,2900,midnight);
