@@ -1,0 +1,55 @@
+/* The paper moves, while its hit area stays comfortably wide. */
+body{--press:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--pen:var(--press);
+--stock:url(fibre.svg),url(paper.svg),linear-gradient(116deg,#fbefd7,#eedcb9 68%,#f9e8c9)}
+.grid .item,.map .pick,.ending .print,#sheet:has(>.frame){font-weight:850;font-family:var(--press);background-size:286px 280px,149px 149px,cover}
+.grid button.item,.map .pick,.ending .print{box-shadow:inset 0 0 18px #b2895125,0 1px #dfc395,0 3px #957653,0 20px 38px -6px #03091499}
+.grid button.item{font-size:16px;animation:adrift 6.8s ease-in-out infinite;animation-delay:-1.8s}
+.grid button.item:nth-child(even){animation-duration:7.8s;animation-delay:-4.5s}
+.grid button.item:nth-child(3n){animation-delay:-.6s}
+.grid button.item:hover,.grid button.item:focus-visible,.map .pick:hover,.map .pick:focus-within{animation-play-state:paused}
+.map .pick{animation:adrift 7.7s ease-in-out infinite}
+.ending .print{animation:arrival 1.45s ease-out both,drifting 8.5s ease-in-out 1.45s infinite}
+@keyframes arrival{from{opacity:0;transform:translateY(19px) rotate(-1.6deg)}to{opacity:1;transform:rotate(-.85deg)}}
+@keyframes drifting{0%,100%{transform:rotate(-.85deg)}50%{transform:translateY(-7px) rotate(-.42deg)}}
+@keyframes adrift{0%,100%{translate:0 1px}50%{translate:0 -4px}}
+.grid .imprint,.pick h3,.ending .print h2,#sheet:has(>.frame) h2,.ending .print .verse{
+ font-family:var(--press);font-weight:900;color:#283941;
+ text-shadow:.27px .45px #1d1a1499,-.35px -.45px #fff6df;
+ -webkit-text-stroke:.26px currentColor;filter:url(#letterpress)}
+.grid .imprint{display:block;line-height:1.6;margin-bottom:4px}
+.ending .print .verse{font-weight:750;font-size:clamp(16px,2.22svh,24px);letter-spacing:.045em;padding:4px 0 7px}
+.ending .print h2{font-size:clamp(21px,3svh,32px)}
+.grid .item small,.pick small,.pick .time,.map .pick p,.ending .print .eyebrow,.ending .print .stamp,#sheet:has(>.frame) p{font-family:var(--press);font-weight:700}
+.grid .item small,.map .pick p{color:#495552;line-height:1.7}
+.grid .item small{font-size:12px}
+.grid .item .frame::after,.ending .print .frame::after,.map .pick .frame::before{content:"";position:absolute;inset:0;pointer-events:none;background:url(fibre.svg);opacity:.52;mix-blend-mode:multiply}
+.map .pick .action{font-family:var(--press);font-weight:750}
+body[data-view=mix] #space{display:none}
+body[data-view=mix] #sea{background:radial-gradient(ellipse at 50% 53%,#102236,#061220 56%,#020812)}
+.mix .sound .pearl .dust{opacity:.84;filter:none}
+.journey canvas{filter:saturate(.77) brightness(.96) contrast(.97)}
+.journey::after{background:none}
+.journey .guide{background:#071528df}
+@media(max-width:600px){.grid button.item{font-size:14px}.grid .item small{font-size:11px}.ending .print .verse{font-size:16px}.map .pick p{font-size:12px}}
+@media(max-height:580px) and (min-aspect-ratio:1/1){.ending .print .verse{font-size:14px;padding:1px 0 4px}.ending .print h2{font-size:18px}}
+@media(max-height:425px){.ending .print .verse{font-size:13px}.map .pick p{font-size:12px}}
+
+@media (max-height:610px) and (min-aspect-ratio:1/1){
+ #sheet:not(.wide):has(>.frame)>.frame{max-height:40svh}
+ #sheet:not(.wide):has(>.frame) h2{margin-bottom:10px;font-size:21px}
+ #sheet:not(.wide):has(>.frame) p{font-size:14px;margin:10px 0}
+}
+.grid .item .imprint,.ending .print .verse{filter:url(#letterpress)}
+
+.revised .guide:has(.collected){background:#f3ebd6;padding:0;border:1px solid #fee6ba}.revised .guide .collected{color:#162a40}
+@media(min-aspect-ratio:1/1){
+ body[data-scene="3"] .revised .guide{left:4vw;transform:none;max-width:37vw;line-height:1.55}
+ body[data-scene="3"] .revised .collected{padding:10px 18px}
+}
+#tools .tool small,.album-count{font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;letter-spacing:.055em}
+#tools .tool small{font-family:Cambria,Georgia,serif;font-style:normal}
+#tools .compact{padding-inline:12px;gap:7px}
+#tools .compact small{margin:0;padding:0;border:0}
+.album-count{display:inline-block;margin-left:.4em}
+@media(max-width:760px) and (min-height:501px){body[data-view="explore"] .mapHead{top:max(76px,12svh)}}
+@media(max-width:360px){#tools .tool{padding-inline:8px;gap:5px}#tools .tool small{padding-left:4px;margin:0}dialog h2:has(.album-count){font-size:20px}}

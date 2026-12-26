@@ -1,0 +1,29 @@
+.pick{cursor:pointer}
+.walk{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;background:linear-gradient(#101d38,#3d5478 34%,#93939c 57%,#1f3855)}
+.walk.morning{background:linear-gradient(#677996,#e6aa89 33%,#fcd399 54%,#967764)}
+.walk canvas,.arrival,.walk:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.walk:after{content:'';box-shadow:inset 0 0 15vmin #05102670}
+.walk .world{cursor:grab;pointer-events:auto;touch-action:none}
+.walk .world:active{cursor:grabbing}
+.errand,.movehint,.stick{position:absolute;z-index:1;color:#fff3da;font-family:var(--serif);text-shadow:0 2px 5px #0e1b30,0 0 10px #152439}
+.errand,.movehint{left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.errand{top:calc(3.7svh + env(safe-area-inset-top));letter-spacing:.12em;line-height:1.65;background:radial-gradient(ellipse,#0f1d36a6,transparent 72%);padding:0 32px}
+.errand div{font-size:13px;color:#ecd5a9;letter-spacing:.22em}
+.errand strong{font-weight:500;font-size:clamp(16px,2.45svh,23px)}
+.movehint{bottom:6svh;font-size:14px;background:#12263bbb;border:1px solid #dbc4a24d;letter-spacing:.07em;padding:9px 21px;border-radius:44px;transition:opacity .7s}
+.moving .movehint{opacity:0}
+.stick{left:6vw;bottom:max(6svh,28px);width:102px;height:102px;border-radius:100%;background:#0c213959;border:1px solid #ffedd58e;box-shadow:inset 0 0 0 6px #c7d8df12;display:grid;place-items:center;touch-action:none;cursor:move}
+.stick i{display:block;width:38px;height:38px;border-radius:100%;border:1px solid #fff1cdde;background:#f2e6d68f}
+.stick:before{position:absolute;content:'⌃';top:5px}
+.arrival{z-index:2;background:radial-gradient(ellipse,#fff4d9,#edcc96 50%,#18283c);opacity:0;transition:opacity .83s ease-in}
+.arrived .arrival{opacity:1}
+.arrived .world{transition:filter .83s,transform .83s;filter:blur(8px);transform:scale(1.07);pointer-events:none}
+.arrived :is(.stick,.errand,.movehint,.hud){opacity:0;transition:opacity .35s}
+@media(max-width:660px){.errand{top:calc(74px + env(safe-area-inset-top))}.movehint{left:auto;right:6vw;bottom:calc(6svh + 25px);font-size:0;transform:none;padding:9px 12px}.movehint:before{font-size:13px;content:'左侧移动 · 拖动画面环视'}}
+@media(max-height:480px){.errand{top:14px}.errand div{font-size:11px}.errand strong{font-size:15px}.stick{width:88px;height:88px}.movehint{display:none}}
+.still .walk *{transition:none!important}
+.journey .guide:has(.collected){background:#f3ebd6;border:1px solid #fee6ba;padding:0}
+.journey .guide .collected{color:#162a40}
+.walk.arrived .arrival{transition-delay:.1s}
+@media(max-width:350px){.walk .movehint{right:4vw;padding:7px 8px}.walk .movehint:before{font-size:11px}}
+@media(max-height:400px) and (max-width:560px){.walk .errand{top:62px}.walk .errand div{display:none}}

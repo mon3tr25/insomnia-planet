@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d2a"><meta name="description" content="转动失眠星球，在八个纸雕夜晚里漫步，收集声音，留下一张夜晚明信片。"><title>失眠星球 · Insomnia Planet</title>
+<link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="orbit.css"><link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="press.css?v=13.0"><link rel="stylesheet" href="walk.css?v=13.0"></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+ <filter id="letterpress" x="-4%" width="108%" y="-20%" height="140%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".42 .57" numOctaves="3" seed="32" result="edges"/>
+ <feDisplacementMap in="SourceGraphic" in2="edges" scale="1.32" xChannelSelector="R" yChannelSelector="G" result="type"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".72 .53" numOctaves="4" seed="12" result="grain"/>
+ <feColorMatrix in="grain" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.05 0 0 0 -.04" result="bite"/>
+ <feComposite in="type" in2="bite" operator="in"/>
+ </filter></svg>
+<div id="sea"></div><div id="wash"></div>
+<main id="stage"></main><canvas id="air" aria-hidden="true"></canvas>
+<header id="tools"></header>
+<dialog id="sheet"></dialog><div role="status" id="toast"></div>
+<script src="data.js"></script><script src="audio.js?v=13.0"></script>
+<script src="strata.js"></script><script src="globe.js"></script><script src="pastel.js?v=13.0"></script><script src="walk.js?v=13.0"></script><script src="play.js?v=13.0"></script><script src="art.js"></script><script src="sky.js"></script><script src="islands.js?v=13.0"></script><script src="effects.js"></script><script src="game.js?v=13.0"></script>
+</body></html>
