@@ -1,7 +1,33 @@
 'use strict';
 const stage=$('#stage'),tools=$('#tools'),sheet=$('#sheet'),KEY='insomnia-v13-nightbook';
 const sound=id=>SOUNDS.find(s=>s.id===id);
-const panel=(i,a=0)=>'<div class="frame"><img draggable="false" src="art/p'+i+Math.min(2,a)+'.webp" alt="'+SCENES[i].name+'"></div>';
+const pendingFrames=new Map();
+function loadFrame(key){
+ if(pendingFrames.has(key))return pendingFrames.get(key);
+ const ready=(async()=>{
+   for(let attempt=0;attempt<3;attempt++){
+     const image=new Image();
+     image.src='art/'+key+'.webp'+(attempt?'?retry='+attempt:'');
+     try{await image.decode();return image.src}
+     catch{if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)))}
+   }
+ })().finally(()=>pendingFrames.delete(key));
+ pendingFrames.set(key,ready);
+ return ready
+}
+function paperImage(key,alt,extra=''){
+ const preview=window.paperPreviews?.[key];
+ return '<img draggable="false" data-paper="'+key+'" '+(preview?'src="'+preview+'" ':'')+extra+' alt="'+alt+'">'
+}
+function sharpen(root){
+ for(const img of root.querySelectorAll('img[data-paper]')){
+   if(img.closest('.grid')&&img.hasAttribute('src'))continue;
+   loadFrame(img.dataset.paper).then(src=>{
+     if(src&&img.isConnected)img.src=src
+   })
+ }
+}
+const panel=(i,a=0,animate=false)=>'<div class="frame">'+paperImage('p'+i+Math.min(2,a),SCENES[i].name)+(animate?paperImage('q'+i+a,'','class="exposure"'):'')+'</div>';
 const indexNo=i=>String(i+1).padStart(2,'0');
 const btn=(a,txt,cls='soft',v='',title='')=>'<button class="'+cls+'" data-a="'+a+'" data-v="'+v+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+txt+'</button>';
 const round=(a,i,title)=>btn(a,icon(i),'round','',title);
@@ -36,6 +62,7 @@ function toast(msg){clearTimeout(notice);$('#toast').textContent=msg;$('#toast')
 function dialog(title,html,wide=false){
  sheet.className=wide?'wide':'';
  sheet.innerHTML=btn('close',icon('exit'),'x','','关闭')+'<h2>'+title+'</h2>'+html;
+ sharpen(sheet);
  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
 }
 sheet.addEventListener('click',e=>{if(e.target===sheet){let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}});
@@ -51,6 +78,7 @@ function go(to,html){
  document.body.dataset.theme=['mix','hunt'].includes(to)?0:sky;
  document.body.dataset.scene=idx;document.body.dataset.act=act;
  document.body.dataset.view=page;stage.dataset.page=page;controls();stage.innerHTML=html;
+ sharpen(stage);
  window.scrollTo(0,0);
 }
 function clearRound(){
@@ -78,6 +106,7 @@ function select(i,face=false){
  let s=SCENES[i];
  $('.dock').innerHTML=i<0?'<div class="mapNav">'+btn('turn',icon('left'),'arrow',-1,'向左转动星球')+btn('list',icon('list')+'八个夜晚','action')+btn('turn',icon('right'),'arrow',1,'向右转动星球')+'</div>':
  '<div class="pick" data-a="enter">'+panel(i)+'<div><span class="time">'+times[i]+'</span>　<small>'+s.tags+'</small><h3>'+s.name+'</h3><p>'+s.intro+'</p></div>'+btn('enter','进入今夜','action')+btn('unpick',icon('exit'),'x','','收起情境')+'</div>';
+ sharpen($('.dock'));
 }
 function list(){
  dialog('八个夜晚','<div class="grid">'+SCENES.map((s,i)=>btn('pick',panel(i)+'<span class="imprint">'+indexNo(i)+'　'+s.name+'</span><small>'+times[i]+'　'+s.tags+'</small>','item',i)).join('')+'</div>',true);
@@ -85,14 +114,7 @@ function list(){
 function story(i){
  act=i;
  const s=SCENES[idx],a=s.acts[i],steps=[0,1,2].map(k=>'<i class="'+(k<=i?'yes':'')+'"></i>').join('');
- go('story','<section class="story"><div class="moment"><span class="time">'+times[idx]+'</span><h2>'+s.name+'</h2></div><div class="cinema">'+panel(idx,i)+'</div><div class="story-copy"><p>'+a[0]+'</p><h3>'+a[1]+'</h3><div class="step">'+steps+btn('next','点击继续 '+icon('right'),'next')+'</div></div></section>');
- const box=$('.cinema .frame');
- if(!pref.reduced){
-   const second=new Image();second.alt='';second.className='exposure';
-   second.onload=()=>{if(box.isConnected)box.append(second)};
-   second.src='art/q'+idx+i+'.webp';
- }
- if(i<2){const im=new Image();im.src='art/p'+idx+(i+1)+'.webp'}
+ go('story','<section class="story"><div class="moment"><span class="time">'+times[idx]+'</span><h2>'+s.name+'</h2></div><div class="cinema">'+panel(idx,i,!pref.reduced)+'</div><div class="story-copy"><p>'+a[0]+'</p><h3>'+a[1]+'</h3><div class="step">'+steps+btn('next','点击继续 '+icon('right'),'next')+'</div></div></section>');
 }
 function advance(){if(act<2)story(act+1);else fade()}
 function skip(){
@@ -183,7 +205,13 @@ document.addEventListener('click',e=>{
  case 'pick':select(i,true);break;
  case 'unpick':select(-1);break;
  case 'turn':player.turn(i);break;
- case 'enter':if(page==='explore')player=NightWalk.enter(idx);break;
+ case 'enter':if(page==='explore'){
+   player=NightWalk.enter(idx);
+   for(let i=0;i<3;i++){
+     loadFrame('p'+idx+i);
+     if(!pref.reduced)loadFrame('q'+idx+i)
+   }
+ }break;
  case 'next':advance();break;
  case 'full':if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('浏览器已铺满画面'));else toast('已铺满当前窗口');break;
  case 'skip':skip();break;
